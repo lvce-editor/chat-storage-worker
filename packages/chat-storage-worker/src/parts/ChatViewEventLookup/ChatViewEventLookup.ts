@@ -118,15 +118,17 @@ const withEventIds = (events: readonly ChatViewEvent[]): readonly RawChatViewEve
   })
 }
 
-const getStatus = (event: any): number => {
+const getStatus = (event: RawChatViewEvent): number => {
   if (typeof event.statusCode === 'number') {
     return event.statusCode
   }
-  if (event.type === 'tool-calls-finished' && event.toolCallResults && event.toolCallResults[0].type === 'error') {
-    if (event.toolCallResults[0].error && event.toolCallResults[0].error.startsWith('Error: File not found')) {
+  const result: unknown = Array.isArray(event.toolCallResults) ? event.toolCallResults[0] : undefined
+  if (result && typeof result === 'object' && 'type' in result && result.type === 'error' && event.type === 'tool-calls-finished') {
+    const error = 'error' in result && typeof result.error === 'string' ? result.error : ''
+    if (error.startsWith('Error: File not found')) {
       return 404
     }
-    if (event.toolCallResults[0].error && event.toolCallResults[0].error.startsWith('Invalid argument')) {
+    if (error.startsWith('Invalid argument')) {
       return 400
     }
     return 500
@@ -134,7 +136,7 @@ const getStatus = (event: any): number => {
   return 200
 }
 
-const getSubType = (event: any): string => {
+const getSubType = (event: RawChatViewEvent): string => {
   if (typeof event.name === 'string') {
     return event.name
   }

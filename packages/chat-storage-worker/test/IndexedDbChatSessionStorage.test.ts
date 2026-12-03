@@ -20,9 +20,7 @@ const createStorage = (suffix: string): IndexedDbChatSessionStorage => {
 }
 
 const createDonePromise = (): Promise<void> => {
-  return new Promise((resolve) => {
-    resolve()
-  })
+  return Promise.resolve()
 }
 
 test('setSession/getSession persists session and messages', async () => {
@@ -150,7 +148,7 @@ test('deleteSession uses separate readonly and readwrite transactions', async ()
     .fn()
     .mockImplementationOnce(() => ({
       done: createDonePromise(),
-      objectStore: (): any => ({
+      objectStore: (): unknown => ({
         index: () => ({
           getAllKeys,
         }),
@@ -158,7 +156,7 @@ test('deleteSession uses separate readonly and readwrite transactions', async ()
     }))
     .mockImplementationOnce(() => ({
       done: createDonePromise(),
-      objectStore: (name: string): any => {
+      objectStore: (name: string): unknown => {
         if (name === 'chat-sessions') {
           return {
             delete: summaryDelete,
@@ -172,8 +170,8 @@ test('deleteSession uses separate readonly and readwrite transactions', async ()
         throw new Error(`unexpected store ${name}`)
       },
     }))
-  ;(storage as any).openDatabase = async (): Promise<any> => ({
-    transaction,
+  Object.assign(storage, {
+    openDatabase: async (): Promise<unknown> => ({ transaction }),
   })
 
   await storage.deleteSession('session-1')

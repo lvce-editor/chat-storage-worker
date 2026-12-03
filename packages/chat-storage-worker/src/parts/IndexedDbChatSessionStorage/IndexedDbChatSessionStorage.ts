@@ -179,6 +179,13 @@ const getUpdatedMessage = (
 
 const applyReplayEvent = (state: ReplayState, event: ChatViewEvent): ReplayState => {
   switch (event.type) {
+    case 'chat-attachment-added':
+    case 'event-stream-finished':
+    case 'handle-input':
+    case 'handle-submit':
+    case 'sse-response-completed':
+    case 'sse-response-part':
+      break
     case 'chat-message-added':
       return {
         ...state,
@@ -398,16 +405,15 @@ export class IndexedDbChatSessionStorage implements ChatSessionStorage {
     const previous = await this.getSession(session.id)
     const events = getMutationEvents(previous, session)
     await this.appendEvents(events)
-    if (events.length === 0) {
-      const database = await this.openDatabase()
-      const transaction = database.transaction(this.state.storeName, 'readwrite')
-      const summaryStore = transaction.objectStore(this.state.storeName)
-      await summaryStore.put({
-        id: session.id,
-        timestamp: session.timestamp,
-        title: session.title,
-      })
-      await transaction.done
-    }
+    if (events.length > 0) return
+    const database = await this.openDatabase()
+    const transaction = database.transaction(this.state.storeName, 'readwrite')
+    const summaryStore = transaction.objectStore(this.state.storeName)
+    await summaryStore.put({
+      id: session.id,
+      timestamp: session.timestamp,
+      title: session.title,
+    })
+    await transaction.done
   }
 }

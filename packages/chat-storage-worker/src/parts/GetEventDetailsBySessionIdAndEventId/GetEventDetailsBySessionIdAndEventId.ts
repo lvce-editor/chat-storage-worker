@@ -62,13 +62,7 @@ export const getEventDetailsBySessionIdAndEventId = async (
   if (!event) {
     return undefined
   }
-  if (summaryType !== 'tool-execution') {
-    return {
-      ...event,
-      eventId,
-    }
-  }
-  if (event.type !== startedEventType) {
+  if (summaryType !== 'tool-execution' || event.type !== startedEventType) {
     return {
       ...event,
       eventId,
