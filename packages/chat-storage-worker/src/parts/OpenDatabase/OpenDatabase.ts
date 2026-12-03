@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-readonly-parameter-types */
-import type { IDBPDatabase } from 'idb'
+import type { IDBPDatabase as IndexedDatabase } from 'idb'
 import * as Idb from 'idb'
 import {
   chatSessionStorageDatabaseName,
@@ -13,7 +13,10 @@ import {
   debugEventStorageSessionIdIndexName,
 } from '../DebugEventStorageConfig/DebugEventStorageConfig.ts'
 
-const ensureChatSessionSchema = (database: any, transaction: any): void => {
+type OpenDbOptions = NonNullable<Parameters<typeof Idb.openDB>[2]>
+type UpgradeTransaction = Parameters<NonNullable<OpenDbOptions['upgrade']>>[3]
+
+const ensureChatSessionSchema = (database: IndexedDatabase, transaction: UpgradeTransaction): void => {
   if (!database.objectStoreNames.contains(chatSessionStorageStoreName)) {
     database.createObjectStore(chatSessionStorageStoreName, {
       keyPath: 'id',
@@ -33,7 +36,7 @@ const ensureChatSessionSchema = (database: any, transaction: any): void => {
   eventStore.createIndex(chatSessionStorageSessionIdIndexName, 'sessionId', { unique: false })
 }
 
-const ensureDebugEventSchema = (database: any, transaction: any): void => {
+const ensureDebugEventSchema = (database: IndexedDatabase, transaction: UpgradeTransaction): void => {
   if (database.objectStoreNames.contains(debugEventStorageEventStoreName)) {
     const eventStore = transaction?.objectStore(debugEventStorageEventStoreName)
     if (eventStore && !eventStore.indexNames.contains(debugEventStorageSessionIdIndexName)) {
@@ -48,7 +51,7 @@ const ensureDebugEventSchema = (database: any, transaction: any): void => {
   eventStore.createIndex(debugEventStorageSessionIdIndexName, 'sessionId', { unique: false })
 }
 
-export const openDatabase = async (databaseName: string, dataBaseVersion: number): Promise<IDBPDatabase> => {
+export const openDatabase = async (databaseName: string, dataBaseVersion: number): Promise<IndexedDatabase> => {
   return Idb.openDB(databaseName, dataBaseVersion, {
     upgrade(database, _oldVersion, _newVersion, transaction) {
       if (databaseName === chatSessionStorageDatabaseName) {

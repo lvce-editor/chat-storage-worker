@@ -1,6 +1,8 @@
-export type ListChatViewEventsSuccess = {
+import type { ChatViewEventSimple } from '../ChatViewEventSimple/ChatViewEventSimple.ts'
+
+export type ListChatViewEventsSuccess<Event> = {
   readonly type: 'success'
-  readonly events: readonly any[]
+  readonly events: readonly Event[]
 }
 
 export type ListChatViewEventsError = {
@@ -12,4 +14,7 @@ export type ListChatViewEventsNotSupported = {
   readonly type: 'not-supported'
 }
 
-export type ListChatViewEventsResult = ListChatViewEventsSuccess | ListChatViewEventsError | ListChatViewEventsNotSupported
+export type ListChatViewEventsResult<Event = ChatViewEventSimple> =
+  | ListChatViewEventsSuccess<Event>
+  | ListChatViewEventsError
+  | ListChatViewEventsNotSupported

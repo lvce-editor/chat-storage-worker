@@ -139,6 +139,13 @@ const getUpdatedMessage = (
 
 const applyReplayEvent = (state: ReplayState, event: ChatViewEvent): ReplayState => {
   switch (event.type) {
+    case 'chat-attachment-added':
+    case 'event-stream-finished':
+    case 'handle-input':
+    case 'handle-submit':
+    case 'sse-response-completed':
+    case 'sse-response-part':
+      break
     case 'chat-message-added':
       return {
         ...state,

@@ -9,9 +9,7 @@ const createStorage = (suffix: string): IndexedDbDebugEventStorage => {
 }
 
 const createDonePromise = (): Promise<void> => {
-  return new Promise((resolve) => {
-    resolve()
-  })
+  return Promise.resolve()
 }
 
 test('deleteSession only removes debug events for the targeted session', async () => {
@@ -61,7 +59,7 @@ test('deleteSession uses separate readonly and readwrite transactions', async ()
     .fn()
     .mockImplementationOnce(() => ({
       done: createDonePromise(),
-      objectStore: (): any => ({
+      objectStore: (): unknown => ({
         index: () => ({
           getAllKeys,
         }),
@@ -69,12 +67,12 @@ test('deleteSession uses separate readonly and readwrite transactions', async ()
     }))
     .mockImplementationOnce(() => ({
       done: createDonePromise(),
-      objectStore: (): any => ({
+      objectStore: (): unknown => ({
         delete: eventDelete,
       }),
     }))
-  ;(storage as any).openDatabase = async (): Promise<any> => ({
-    transaction,
+  Object.assign(storage, {
+    openDatabase: async (): Promise<unknown> => ({ transaction }),
   })
 
   await storage.deleteSession('session-1')

@@ -1,5 +1,5 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
-import { openDB } from 'idb'
+import { openDB, type IDBPDatabase as IndexedDatabase } from 'idb'
 import type { ChatMessage } from '../src/parts/ChatMessage/ChatMessage.ts'
 import { resetChatSessionStorage, setPartialMessage } from '../src/parts/ChatSessionStorage/ChatSessionStorage.ts'
 import {
@@ -11,18 +11,19 @@ import {
 } from '../src/parts/ChatSessionStorageConfig/ChatSessionStorageConfig.ts'
 import { getMessages } from '../src/parts/GetMessages/GetMessages.ts'
 
-const upgradeDatabase = (nextDatabase: any): void => {
+// An IndexedDB schema upgrade must be able to create mutable stores and indexes.
+// eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types
+const upgradeDatabase = (nextDatabase: IndexedDatabase): void => {
   if (!nextDatabase.objectStoreNames.contains(chatSessionStorageStoreName)) {
     nextDatabase.createObjectStore(chatSessionStorageStoreName, {
       keyPath: 'id',
     })
   }
-  if (!nextDatabase.objectStoreNames.contains(chatSessionStorageEventStoreName)) {
-    const eventStore = nextDatabase.createObjectStore(chatSessionStorageEventStoreName, {
-      autoIncrement: true,
-    })
-    eventStore.createIndex(chatSessionStorageSessionIdIndexName, 'sessionId')
-  }
+  if (nextDatabase.objectStoreNames.contains(chatSessionStorageEventStoreName)) return
+  const eventStore = nextDatabase.createObjectStore(chatSessionStorageEventStoreName, {
+    autoIncrement: true,
+  })
+  eventStore.createIndex(chatSessionStorageSessionIdIndexName, 'sessionId')
 }
 
 const createMessage = (id: string, text: string): ChatMessage => {

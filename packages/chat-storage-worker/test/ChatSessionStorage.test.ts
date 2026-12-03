@@ -1,3 +1,4 @@
+import type { Rpc } from '@lvce-editor/rpc'
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import { RpcId } from '@lvce-editor/constants'
 import * as RpcRegistry from '@lvce-editor/rpc-registry'
@@ -34,7 +35,9 @@ beforeEach(async () => {
   chatSessionStorage.resetChatSessionStorage()
 })
 
-const createMockRpc = (): any => {
+type SessionUpdateRpc = Rpc & { readonly invocations: readonly (readonly [string, number, string])[] }
+
+const createMockRpc = (): SessionUpdateRpc => {
   const invocations: Array<readonly [string, number, string]> = []
   return {
     dispose: jest.fn(async () => {}),
