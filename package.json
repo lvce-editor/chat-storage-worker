@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-plugin-tsconfig": "19.1.0",
     "eslint": "10.9.1",
     "prettier": "^3.8.3",
     "typescript": "^6.0.3"
