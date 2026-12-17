@@ -9,7 +9,7 @@ export const collapseToolExecutionEvents = (events: readonly ChatViewEventSimple
   for (let i = 0; i < events.length; i++) {
     const event = events[i]
     if (isToolExecutionStartedEvent(event)) {
-      const nextEvent = events[i + 1]
+      const nextEvent = events.at(i + 1)
       if (nextEvent && isToolExecutionFinishedEvent(nextEvent) && isMatchingToolExecutionPair(event, nextEvent)) {
         collapsedEvents.push(mergeToolExecutionEvents(event, nextEvent))
         i++

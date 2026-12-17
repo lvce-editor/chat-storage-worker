@@ -173,14 +173,14 @@ export const loadSelectedChatViewEvent = (events: readonly ChatViewEvent[], even
     return null
   }
   const eventsWithIds = withEventIds(filterDebugChatViewEvents(events))
-  const event = eventsWithIds[eventId - 1]
+  const event = eventsWithIds[eventId - 1] as RawChatViewEvent | undefined
   if (!event) {
     return null
   }
   if (summaryType !== mergedEventType || event.type !== startedEventType) {
     return event
   }
-  const nextEvent = eventsWithIds[eventId]
+  const nextEvent = eventsWithIds[eventId] as RawChatViewEvent | undefined
   if (!nextEvent || nextEvent.type !== finishedEventType || !isMatchingToolExecutionPair(event, nextEvent)) {
     return event
   }

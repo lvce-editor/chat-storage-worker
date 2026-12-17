@@ -20,7 +20,6 @@ export const getSize = (event: ChatViewEventSimple): number | undefined => {
   // its just event.value, similar to how
   // it is for network events
   if (
-    event &&
     'toolCallResult' in event &&
     typeof event.toolCallResult === 'object' &&
     event.toolCallResult &&
