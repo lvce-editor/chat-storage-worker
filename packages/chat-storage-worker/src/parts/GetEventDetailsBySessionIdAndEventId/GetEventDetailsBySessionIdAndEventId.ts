@@ -58,7 +58,7 @@ export const getEventDetailsBySessionIdAndEventId = async (
     return undefined
   }
   const events = await getEventsBySessionId(store, sessionId, sessionIdIndexName)
-  const event = events[eventId - 1]
+  const event = events[eventId - 1] as (typeof events)[number] | undefined
   if (!event) {
     return undefined
   }
@@ -68,7 +68,7 @@ export const getEventDetailsBySessionIdAndEventId = async (
       eventId,
     }
   }
-  const nextEvent = events[eventId]
+  const nextEvent = events[eventId] as (typeof events)[number] | undefined
   if (!nextEvent || nextEvent.type !== finishedEventType || nextEvent.sessionId !== sessionId || !hasMatchingToolName(event, nextEvent)) {
     return {
       ...event,

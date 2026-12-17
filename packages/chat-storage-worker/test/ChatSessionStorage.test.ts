@@ -370,7 +370,7 @@ test('clearChatSessions notifies all subscribed listeners', async () => {
 })
 
 test('falls back to in-memory storage if indexedDB is unavailable', async () => {
-  const originalIndexedDb = globalThis.indexedDB
+  const originalIndexedDb = globalThis.indexedDB as IDBFactory | undefined
   try {
     Reflect.deleteProperty(globalThis, 'indexedDB')
     jest.resetModules()

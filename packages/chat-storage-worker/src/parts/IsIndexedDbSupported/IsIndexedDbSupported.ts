@@ -8,5 +8,7 @@ export const isIndexedDbSupported = (indexedDbSupportOverride?: boolean): boolea
   if (typeof override === 'boolean') {
     return override
   }
-  return globalThis.indexedDB != undefined
+  // indexedDB is typed as always present but is missing in some runtimes (e.g. Node).
+  const { indexedDB } = globalThis as { readonly indexedDB?: IDBFactory | null }
+  return indexedDB != undefined
 }

@@ -48,7 +48,7 @@ const getEventsFromStore = async (
     }
     const transaction = database.transaction(eventStoreName, 'readonly')
     const store = transaction.objectStore(eventStoreName)
-    return GetEventsBySessionId.getSimpleEventsBySessionId(store, sessionId, sessionIdIndexName)
+    return await GetEventsBySessionId.getSimpleEventsBySessionId(store, sessionId, sessionIdIndexName)
   } finally {
     database.close()
   }

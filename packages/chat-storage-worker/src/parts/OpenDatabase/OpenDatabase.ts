@@ -23,8 +23,8 @@ const ensureChatSessionSchema = (database: IndexedDatabase, transaction: Upgrade
     })
   }
   if (database.objectStoreNames.contains(chatSessionStorageEventStoreName)) {
-    const eventStore = transaction?.objectStore(chatSessionStorageEventStoreName)
-    if (eventStore && !eventStore.indexNames.contains(chatSessionStorageSessionIdIndexName)) {
+    const eventStore = transaction.objectStore(chatSessionStorageEventStoreName)
+    if (!eventStore.indexNames.contains(chatSessionStorageSessionIdIndexName)) {
       eventStore.createIndex(chatSessionStorageSessionIdIndexName, 'sessionId', { unique: false })
     }
     return
@@ -38,8 +38,8 @@ const ensureChatSessionSchema = (database: IndexedDatabase, transaction: Upgrade
 
 const ensureDebugEventSchema = (database: IndexedDatabase, transaction: UpgradeTransaction): void => {
   if (database.objectStoreNames.contains(debugEventStorageEventStoreName)) {
-    const eventStore = transaction?.objectStore(debugEventStorageEventStoreName)
-    if (eventStore && !eventStore.indexNames.contains(debugEventStorageSessionIdIndexName)) {
+    const eventStore = transaction.objectStore(debugEventStorageEventStoreName)
+    if (!eventStore.indexNames.contains(debugEventStorageSessionIdIndexName)) {
       eventStore.createIndex(debugEventStorageSessionIdIndexName, 'sessionId', { unique: false })
     }
     return

@@ -30,6 +30,7 @@ const toMessages = (events: readonly ChatViewEvent[]): readonly MessageEvent[] =
       continue
     }
     if (event.type === 'chat-message-updated') {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- events are read back from IndexedDB and may lack a message
       const existingIndex = messages.findIndex((messageEvent) => messageEvent.message?.id === event.messageId)
       if (existingIndex === -1) {
         continue
@@ -79,6 +80,7 @@ const mergePartialMessage = (messages: readonly MessageEvent[], sessionId: strin
     timestamp: partialMessage.time,
     type: 'chat-message-added',
   }
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- events are read back from IndexedDB and may lack a message
   const existingIndex = messages.findIndex((event) => event.message?.id === partialMessage.id)
   if (existingIndex === -1) {
     return [...messages, partialEvent]
