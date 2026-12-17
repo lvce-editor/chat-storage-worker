@@ -5,10 +5,10 @@ export const name = 'chat-view-many-messages'
 // This scenario needs a chat UI and response provider in the same editor fixture.
 export const skip = 1
 
-export const test: Test = async ({ Chat, Command, expect, FileSystem, Locator }) => {
+export const test: Test = async ({ Chat, expect, FileSystem, Locator, Workspace }) => {
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   await Chat.show()
   await Chat.reset()
 
