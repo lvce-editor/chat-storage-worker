@@ -2,6 +2,7 @@ import { execa } from 'execa'
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { bundleDebugViewJs } from './bundleJs.ts'
+import { writeBundledDependenciesSbom } from './bundledDependencies.ts'
 import { root } from './root.ts'
 
 const dist = join(root, '.tmp', 'dist')
@@ -61,7 +62,7 @@ await mkdir(debugViewDist, { recursive: true })
 await mkdir(networkWorkerDist, { recursive: true })
 await mkdir(toolWorkerDist, { recursive: true })
 
-await bundleDebugViewJs()
+const bundledModuleIds = await bundleDebugViewJs()
 
 const version = await getVersion()
 
@@ -82,5 +83,11 @@ debugViewPackageJson.version = version
 debugViewPackageJson.main = 'dist/chatStorageWorkerMain.js'
 
 await writeJson(join(debugViewDist, 'package.json'), debugViewPackageJson)
+await writeBundledDependenciesSbom({
+  moduleIds: bundledModuleIds,
+  name: debugViewPackageJson.name,
+  version,
+  outFile: join(debugViewDist, 'dist', 'bundled-dependencies.cdx.json'),
+})
 await cp(join(root, 'README.md'), join(debugViewDist, 'README.md'))
 await cp(join(root, 'LICENSE'), join(debugViewDist, 'LICENSE'))
