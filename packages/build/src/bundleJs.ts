@@ -34,17 +34,32 @@ const getOptions = (input: string, outputFile: string, external: string[] = []):
   }
 }
 
-const bundle = async (options: RollupOptions) => {
+const bundle = async (options: RollupOptions): Promise<readonly string[]> => {
   const input = await rollup(options)
   // @ts-ignore
-  await input.write(options.output)
+  const { output } = await input.write(options.output)
+  await input.close()
+  const moduleIds: string[] = []
+  for (const item of output) {
+    if (item.type === 'chunk') {
+      for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+        if (renderedModule.renderedLength > 0) {
+          moduleIds.push(moduleId)
+        }
+      }
+    }
+  }
+  return moduleIds
 }
 
-export const bundleDebugViewJs = async () => {
+/**
+ * Bundles the worker and returns the ids of all modules whose code ended up in the output.
+ */
+export const bundleDebugViewJs = async (): Promise<readonly string[]> => {
   const options = getOptions(
     join(root, 'packages/chat-storage-worker/src/chatStorageWorkerMain.ts'),
     join(root, '.tmp/dist-chat-storage-worker/dist/chatStorageWorkerMain.js'),
     ['ws', 'electron'],
   )
-  await bundle(options)
+  return bundle(options)
 }

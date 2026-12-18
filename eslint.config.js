@@ -26,4 +26,11 @@ export default defineConfig([
       'unicorn/prefer-iterator-to-array': 'off',
     },
   },
+  {
+    // Advisories are published independently of commits, so the bundled dependency audit needs a schedule.
+    files: ['.github/workflows/audit.yml'],
+    rules: {
+      'github-actions/on': 'off',
+    },
+  },
 ])
