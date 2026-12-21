@@ -39,8 +39,8 @@ test('deleteSession only removes debug events for the targeted session', async (
 
   await storage.deleteSession('session-1')
 
-  await expect(storage.getEvents('session-1')).resolves.toEqual([])
-  await expect(storage.getEvents('session-2')).resolves.toEqual([
+  await expect(storage.getEvents('session-1')).resolves.toStrictEqual([])
+  await expect(storage.getEvents('session-2')).resolves.toStrictEqual([
     {
       requestId: 'request-3',
       sessionId: 'session-2',

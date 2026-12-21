@@ -67,7 +67,7 @@ test('subscribeSessionUpdates should send notifications for the subscribed sessi
     value: 'other session',
   })
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 
   await appendChatViewEvent({
     sessionId: 'session-1',
@@ -76,7 +76,7 @@ test('subscribeSessionUpdates should send notifications for the subscribed sessi
     value: 'watched session',
   })
 
-  expect(mockRpc.invocations).toEqual([['handleChatStorageUpdate', 1, 'session-1']])
+  expect(mockRpc.invocations).toStrictEqual([['handleChatStorageUpdate', 1, 'session-1']])
 })
 
 test('appendChatDebugEvent should notify subscribed listeners for the session', async () => {
@@ -96,7 +96,7 @@ test('appendChatDebugEvent should notify subscribed listeners for the session', 
     type: 'ai-request',
   })
 
-  expect(mockRpc.invocations).toEqual([['handleChatStorageUpdate', 6, 'session-1']])
+  expect(mockRpc.invocations).toStrictEqual([['handleChatStorageUpdate', 6, 'session-1']])
 })
 
 test('setPartialMessage should notify subscribed listeners for the session', async () => {
@@ -120,7 +120,7 @@ test('setPartialMessage should notify subscribed listeners for the session', asy
     sessionId: 'session-1',
   })
 
-  expect(mockRpc.invocations).toEqual([['handleChatStorageUpdate', 12, 'session-1']])
+  expect(mockRpc.invocations).toStrictEqual([['handleChatStorageUpdate', 12, 'session-1']])
 })
 
 test('deleteChatSession should clear transient partial messages for the deleted session', async () => {
@@ -138,7 +138,7 @@ test('deleteChatSession should clear transient partial messages for the deleted 
   await deleteChatSession('session-delete')
 
   const messages = await getMessages('session-delete')
-  expect(messages).toEqual([])
+  expect(messages).toStrictEqual([])
 })
 
 test('clearPartialMessage should remove the transient partial message for the session', async () => {
@@ -156,7 +156,7 @@ test('clearPartialMessage should remove the transient partial message for the se
   await clearPartialMessage('session-clear-partial')
 
   const messages = await getMessages('session-clear-partial')
-  expect(messages).toEqual([])
+  expect(messages).toStrictEqual([])
 })
 
 test('subscribeSessionUpdates should replace an existing listener with the same rpcId and uid', async () => {
@@ -190,7 +190,7 @@ test('subscribeSessionUpdates should replace an existing listener with the same 
     value: 'trigger update',
   })
 
-  expect(mockRpc.invocations).toEqual([['handleChatStorageUpdate', 2, 'session-2']])
+  expect(mockRpc.invocations).toStrictEqual([['handleChatStorageUpdate', 2, 'session-2']])
 })
 
 test('subscribeSessionUpdates should throw when rpc is not registered', () => {
@@ -217,7 +217,7 @@ test('deleteChatSession should notify subscribed listeners', async () => {
   await saveChatSession(createSession('session-1', 'Session 1'))
 
   await deleteChatSession('session-1')
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['handleChatStorageUpdate', 3, 'session-1'],
     ['handleChatStorageUpdate', 3, 'session-1'],
   ])
@@ -248,8 +248,8 @@ test('deleteChatSession removes matching session, chat-view events, and debug ev
   const events = await getChatViewEvents('session-1')
 
   expect(session).toBeUndefined()
-  expect(sessions).toEqual([])
-  expect(events).toEqual([])
+  expect(sessions).toStrictEqual([])
+  expect(events).toStrictEqual([])
 })
 
 test('unsubscribeSessionUpdates should stop notifications for the listener', async () => {
@@ -274,7 +274,7 @@ test('unsubscribeSessionUpdates should stop notifications for the listener', asy
     value: 'ignored update',
   })
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('listChatSessions returns summaries without messages and keeps projectId', async () => {
@@ -301,7 +301,7 @@ test('listChatSessions returns summaries without messages and keeps projectId', 
 
   const result = await chatSessionStorage.listChatSessions()
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       id: 'session-summary-1',
       messages: [],
@@ -323,7 +323,7 @@ test('getChatSession returns a cloned session value', async () => {
 
   const result = await chatSessionStorage.getChatSession('session-clone-1')
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     id: 'session-clone-1',
     messages: [{ id: 'm1', role: 'assistant', text: 'stored', time: '2026-01-01T00:00:00.000Z' }],
     title: 'Clone Session',
@@ -337,7 +337,7 @@ test('getChatSession returns a cloned session value', async () => {
 
   expect(reread?.messages).not.toBe(result.messages)
 
-  expect(reread).toEqual({
+  expect(reread).toStrictEqual({
     id: 'session-clone-1',
     messages: [{ id: 'm1', role: 'assistant', text: 'stored', time: '2026-01-01T00:00:00.000Z' }],
     title: 'Clone Session',
@@ -363,7 +363,7 @@ test('clearChatSessions notifies all subscribed listeners', async () => {
 
   await clearChatSessions()
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['handleChatStorageUpdate', 10, 'session-1'],
     ['handleChatStorageUpdate', 11, 'session-2'],
   ])
@@ -377,7 +377,7 @@ test('falls back to in-memory storage if indexedDB is unavailable', async () => 
     const chatSessionStorage = await import('../src/parts/ChatSessionStorage/ChatSessionStorage.ts')
     await chatSessionStorage.saveChatSession(createSession('fallback-1', 'Fallback'))
     const sessions = await chatSessionStorage.listChatSessions()
-    expect(sessions).toEqual([{ id: 'fallback-1', messages: [], title: 'Fallback' }])
+    expect(sessions).toStrictEqual([{ id: 'fallback-1', messages: [], title: 'Fallback' }])
   } finally {
     if (originalIndexedDb) {
       globalThis.indexedDB = originalIndexedDb
@@ -401,7 +401,7 @@ test('uses configured storage implementation and returns session summary from li
     title: 'IndexedDB Session',
   })
   const sessions = await chatSessionStorage.listChatSessions()
-  expect(sessions).toEqual([{ id: 'indexeddb-1', messages: [], title: 'IndexedDB Session' }])
+  expect(sessions).toStrictEqual([{ id: 'indexeddb-1', messages: [], title: 'IndexedDB Session' }])
 })
 
 test('listChatViewEvents returns lightweight events with stable raw event ids', async () => {
@@ -452,7 +452,7 @@ test('listChatViewEvents returns lightweight events with stable raw event ids', 
   )
 
   const result = await chatSessionStorage.listChatViewEvents('session-1')
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     events: [
       {
         duration: 0,
@@ -512,7 +512,7 @@ test('listChatViewEvents excludes required session mutation events from debug re
 
   const result = await chatSessionStorage.listChatViewEvents('session-debug-filter-1')
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     events: [
       {
         duration: 0,
@@ -563,7 +563,7 @@ test('loadSelectedEvent merges matching tool execution pair', async () => {
   )
 
   const result = await chatSessionStorage.loadSelectedEventOld('session-1', 1, 'tool-execution')
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ended: 150,
     eventId: 1,
     result: 'done',

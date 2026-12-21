@@ -92,9 +92,9 @@ test('getMessages uses sessionId index and returns only matching message events'
 
     const result = await getMessages(sessionId)
 
-    expect(indexGetAllSpy.mock.calls).toEqual([[sessionId]])
-    expect(storeGetAllSpy.mock.calls).toEqual([])
-    expect(result).toEqual([
+    expect(indexGetAllSpy.mock.calls).toStrictEqual([[sessionId]])
+    expect(storeGetAllSpy.mock.calls).toStrictEqual([])
+    expect(result).toStrictEqual([
       {
         message: createMessage('m1', 'first'),
         timestamp: '2026-01-01T00:00:01.000Z',
@@ -147,7 +147,7 @@ test('getMessages returns the active partial assistant message for the session',
 
     const result = await getMessages(sessionId)
 
-    expect(result).toEqual([
+    expect(result).toStrictEqual([
       {
         message: createMessage('m1', 'stored'),
         timestamp: '2026-01-01T00:00:01.000Z',
@@ -216,7 +216,7 @@ test('getMessages replays tool call updates onto the stored message', async () =
 
     const result = await getMessages(sessionId)
 
-    expect(result).toEqual([
+    expect(result).toStrictEqual([
       {
         message: {
           id: 'm1',
