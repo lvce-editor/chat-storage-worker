@@ -32,7 +32,7 @@ test('setSession/getSession persists session and messages', async () => {
   }
   await storage.setSession(session)
   const actual = await storage.getSession('session-1')
-  expect(actual).toEqual(session)
+  expect(actual).toStrictEqual(session)
 })
 
 test.skip('setSession emits update events for message edit and title change', async () => {
@@ -53,7 +53,7 @@ test.skip('setSession emits update events for message edit and title change', as
     title: 'Updated',
   })
   const events = await storage.getEvents('session-1')
-  expect(events.map((event) => event.type)).toEqual([
+  expect(events.map((event) => event.type)).toStrictEqual([
     'chat-session-created',
     'chat-message-added',
     'chat-session-title-updated',
@@ -79,8 +79,8 @@ test('deleteSession removes session from list and lookup', async () => {
   const sessions = await storage.listSessions()
   const events = await storage.getEvents('session-1')
   expect(session).toBeUndefined()
-  expect(sessions).toEqual([])
-  expect(events).toEqual([])
+  expect(sessions).toStrictEqual([])
+  expect(events).toStrictEqual([])
 })
 
 test('deleteSession only removes data for the targeted session', async () => {
@@ -111,13 +111,13 @@ test('deleteSession only removes data for the targeted session', async () => {
   await storage.deleteSession('session-1')
 
   await expect(storage.getSession('session-1')).resolves.toBeUndefined()
-  await expect(storage.getEvents('session-1')).resolves.toEqual([])
-  await expect(storage.getSession('session-2')).resolves.toEqual({
+  await expect(storage.getEvents('session-1')).resolves.toStrictEqual([])
+  await expect(storage.getSession('session-2')).resolves.toStrictEqual({
     id: 'session-2',
     messages: [createMessage('m2', 'second')],
     title: 'Second',
   })
-  await expect(storage.getEvents('session-2')).resolves.toEqual([
+  await expect(storage.getEvents('session-2')).resolves.toStrictEqual([
     {
       sessionId: 'session-2',
       timestamp: expect.any(String),
@@ -194,6 +194,6 @@ test('clear removes sessions and events', async () => {
   await storage.clear()
   const sessions = await storage.listSessions()
   const events = await storage.getEvents()
-  expect(sessions).toEqual([])
-  expect(events).toEqual([])
+  expect(sessions).toStrictEqual([])
+  expect(events).toStrictEqual([])
 })

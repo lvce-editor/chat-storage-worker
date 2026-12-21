@@ -59,7 +59,7 @@ test('loadSelectedEvent reads event details from the configured database using a
     type: 'tool-execution',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...event,
     eventId: 1,
   })
@@ -115,7 +115,7 @@ test('loadSelectedEvent falls back to the legacy session event store when the de
     type: 'handle-input',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...event,
     eventId: 1,
   })

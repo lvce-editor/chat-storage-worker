@@ -56,7 +56,7 @@ test('listChatViewEventsSimple reads from the configured database using an optio
     sessionIdIndexName: 'sessionId',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     events: [
       {
         duration: 0,
@@ -82,7 +82,7 @@ test('listChatViewEventsSimple returns an empty result when sessionId is missing
     sessionIdIndexName: 'sessionId',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     events: [],
     type: 'success',
   })
@@ -117,7 +117,7 @@ test('listChatViewEventsSimple falls back to the legacy session event store when
     sessionIdIndexName: debugEventStorageSessionIdIndexName,
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     events: [
       {
         duration: 0,
